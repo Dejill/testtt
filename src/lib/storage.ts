@@ -3,7 +3,7 @@ import type { AppData, UserProfile } from '../types';
 
 export const STORAGE_KEY = 'ladespar-state-v1';
 
-const numericFields = ['batteryKwh', 'consumptionKwhPer100Km', 'kmPerWeek', 'fixedPriceDkkPerKwh', 'distanceToPanelM', 'solarKwp'] as const;
+const numericFields = ['batteryKwh', 'consumptionKwhPer100Km', 'kmPerWeek', 'fixedPriceDkkPerKwh', 'distanceToPanelM', 'solarKwp', 'chargingCurrentA'] as const;
 
 export function createProfileId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -36,6 +36,7 @@ function normalizeProfile(value: unknown): UserProfile | null {
   if (!['1x16', '3x16', '3x32'].includes(profile.fuse)) return null;
   if (typeof profile.carModel !== 'string' || typeof profile.customModel !== 'string') return null;
   if (typeof profile.solar !== 'boolean' || typeof profile.heatPump !== 'boolean') return null;
+  if (typeof profile.electricKettle !== 'boolean' || typeof profile.stove !== 'boolean') return null;
   return profile;
 }
 

@@ -49,11 +49,11 @@ Behold disclaimeren i brugerfladen, og kontrollér aktuelle priser, før dataene
 
 - `publicTariffs` og `publicBenchmarkPriceDkkPerKwh`: orienterende offentlige ladetariffer.
 - `spotPriceProfiles`: 24 timelige priser for DK1 og DK2.
-- `calculationAssumptions`: ladeffektivitet, soludbytte, installationsafstand og pris på belastningsstyring.
+- `calculationAssumptions`: ladeffektivitet, soludbytte, installationsafstand, orienterende apparatbelastning og pris på belastningsstyring.
 - `carModels`: bilmodeller og gennemsnitsforbrug.
 - `defaultProfile`: startprofilen i wizarden.
 
-Sikringschecket estimerer værste fase ud fra boligtype, varmepumpe samt en orienterende diversitetsbelastning fra komfur, elkedel og øvrige apparater. Det er en beslutningshjælp, ikke en erstatning for en autoriseret installatørs vurdering.
+Sikringschecket estimerer værste fase ud fra boligtype, varmepumpe, elkedel, komfur og øvrige apparater. Brugeren vælger også sin ønskede ladestrøm pr. fase, så en lavere strøm kan undgå belastningsstyring, når kapaciteten tillader det. Belastningstallene er orienterende diversitetsantagelser. Det er en beslutningshjælp, ikke en erstatning for en autoriseret installatørs vurdering.
 
 ## Spotpriser og fallback
 

@@ -30,6 +30,10 @@ export const calculationAssumptions = {
   chargerEfficiency: 0.94,
   solarYieldKwhPerKwp: 800,
   solarSurplusShare: 0.3,
+  heatPumpLoadA: 5,
+  electricKettleLoadA: 2,
+  stoveLoadA: 3,
+  otherAppliancesLoadA: 2,
   loadManagementCostDkk: 3500,
   loadManagementCostMinDkk: 2000,
   loadManagementCostMaxDkk: 5000,
@@ -54,6 +58,9 @@ export const defaultProfile: UserProfile = {
   solar: true,
   solarKwp: 6,
   heatPump: true,
+  electricKettle: true,
+  stove: true,
+  chargingCurrentA: 16,
 };
 
 export const pricingDisclaimer =

@@ -60,8 +60,12 @@ export function Wizard({ initialProfile, profiles, onSave, onSelectProfile, onNe
       setError('Angiv mindst 1 km om ugen.');
       return;
     }
-    if (step === 2 && draft.distanceToPanelM < 0) {
+    if (step === 2 && (!Number.isFinite(draft.distanceToPanelM) || draft.distanceToPanelM < 0)) {
       setError('Afstanden til eltavlen kan ikke være negativ.');
+      return;
+    }
+    if (step === 2 && (!Number.isFinite(draft.chargingCurrentA) || draft.chargingCurrentA < 1 || draft.chargingCurrentA > 32)) {
+      setError('Vælg en ladestrøm mellem 1 og 32 A pr. fase.');
       return;
     }
     if (step === 3 && draft.tariffType === 'fixed' && draft.fixedPriceDkkPerKwh <= 0) {
@@ -186,6 +190,11 @@ export function Wizard({ initialProfile, profiles, onSave, onSelectProfile, onNe
                 ))}
               </div>
             </fieldset>
+            <label className="field field-full">
+              <span>Valgt ladestrøm pr. fase</span>
+              <div className="input-suffix"><input type="number" min="1" max="32" step="1" value={draft.chargingCurrentA} onChange={(event) => update('chargingCurrentA', event.target.valueAsNumber)} /><span>A</span></div>
+              <small>Vælg en lavere strøm for at undgå belastningsstyring, hvis sikringen ikke har kapacitet.</small>
+            </label>
             <label className="toggle-field field-full">
               <input type="checkbox" checked={draft.solar} onChange={(event) => update('solar', event.target.checked)} />
               <span><strong>Vi har solceller</strong><small>Vi estimerer, hvor meget overskudsstrøm der kan gå til bilen.</small></span>
@@ -199,6 +208,14 @@ export function Wizard({ initialProfile, profiles, onSave, onSelectProfile, onNe
             <label className="toggle-field">
               <input type="checkbox" checked={draft.heatPump} onChange={(event) => update('heatPump', event.target.checked)} />
               <span><strong>Vi har varmepumpe</strong><small>Medregnes i belastningen på eltavlen.</small></span>
+            </label>
+            <label className="toggle-field">
+              <input type="checkbox" checked={draft.electricKettle} onChange={(event) => update('electricKettle', event.target.checked)} />
+              <span><strong>Vi har elkedel</strong><small>Medregnes med en orienterende diversitetsbelastning.</small></span>
+            </label>
+            <label className="toggle-field">
+              <input type="checkbox" checked={draft.stove} onChange={(event) => update('stove', event.target.checked)} />
+              <span><strong>Vi har komfur</strong><small>Medregnes i belastningen på værste fase.</small></span>
             </label>
           </div>
         )}
@@ -241,7 +258,7 @@ export function Wizard({ initialProfile, profiles, onSave, onSelectProfile, onNe
           <div className="review-grid">
             <div className="review-item"><span>Bil</span><strong>{displayModel}</strong><small>{formatNumber(draft.batteryKwh)} kWh batteri · {formatNumber(draft.consumptionKwhPer100Km, 1)} kWh/100 km</small></div>
             <div className="review-item"><span>Kørsel</span><strong>{formatNumber(draft.kmPerWeek)} km/uge</strong><small>{chargingOptions.find((option) => option.value === draft.chargingWindow)?.title}</small></div>
-            <div className="review-item"><span>Bolig og sikring</span><strong>{fuseOptions.find((option) => option.value === draft.fuse)?.title}</strong><small>{draft.homeType} · {formatNumber(draft.distanceToPanelM)} m til tavle{draft.solar ? ` · ${formatNumber(draft.solarKwp, 1)} kWp sol` : ''}</small></div>
+            <div className="review-item"><span>Bolig og sikring</span><strong>{fuseOptions.find((option) => option.value === draft.fuse)?.title}</strong><small>{draft.homeType} · {formatNumber(draft.distanceToPanelM)} m til tavle · {formatNumber(draft.chargingCurrentA)} A ladestrøm{draft.solar ? ` · ${formatNumber(draft.solarKwp, 1)} kWp sol` : ''}</small></div>
             <div className="review-item"><span>Elpris</span><strong>{draft.tariffType === 'fixed' ? formatDkk(draft.fixedPriceDkkPerKwh, 2) + '/kWh' : `Dynamisk · ${draft.priceArea}`}</strong><small>{draft.tariffType === 'fixed' ? 'Fast pris' : 'Tidszoner og billigste timer'}</small></div>
             <p className="disclaimer">{pricingDisclaimer}</p>
           </div>
