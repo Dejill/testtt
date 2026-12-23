@@ -28,7 +28,7 @@ npm run preview
 - TCO-søjlediagram, radar-chart og kalender med billigste timer.
 - Live DK1/DK2-elpriser fra elpriser.org med simuleret fallback og prognose-markering.
 - Delbar URL, localStorage, mørkt/lyst tema og printervenlig PDF-rapport til elektriker.
-- PWA-manifest og service worker til installation og offline app-shell.
+- PWA-manifest med PNG- og Apple-ikoner samt service worker til installation og offline app-shell.
 
 ## Opdater laderdata
 
