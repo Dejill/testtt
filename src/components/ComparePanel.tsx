@@ -1,11 +1,13 @@
-import { calculateRecommendation } from '../lib/calculations';
+import { mockChargers } from '../data/mockData';
+import { calculateRecommendation, getSpotPrices } from '../lib/calculations';
 import { formatDkk, formatNumber } from '../lib/format';
-import type { UserProfile } from '../types';
+import type { PriceArea, UserProfile } from '../types';
 
 interface ComparePanelProps {
   profiles: UserProfile[];
   selectedIds: string[];
   activeProfileId: string;
+  pricesByArea: Record<PriceArea, number[]>;
   onChange: (ids: string[]) => void;
   onOpenProfile: (id: string) => void;
 }
@@ -14,7 +16,7 @@ function profileName(profile: UserProfile): string {
   return profile.carModel === 'Andet' ? profile.customModel || 'Andet elbil' : profile.carModel;
 }
 
-export function ComparePanel({ profiles, selectedIds, activeProfileId, onChange, onOpenProfile }: ComparePanelProps) {
+export function ComparePanel({ profiles, selectedIds, activeProfileId, pricesByArea, onChange, onOpenProfile }: ComparePanelProps) {
   function toggle(id: string) {
     onChange(selectedIds.includes(id) ? selectedIds.filter((item) => item !== id) : [...selectedIds, id]);
   }
@@ -38,7 +40,7 @@ export function ComparePanel({ profiles, selectedIds, activeProfileId, onChange,
       {selected.length > 0 ? (
         <div className="compare-grid">
           {selected.map((profile) => {
-            const recommendation = calculateRecommendation(profile);
+            const recommendation = calculateRecommendation(profile, mockChargers, pricesByArea[profile.priceArea] ?? getSpotPrices(profile.priceArea));
             const best = recommendation.best;
             return (
               <article className={`compare-card ${profile.id === activeProfileId ? 'active' : ''}`} key={profile.id}>

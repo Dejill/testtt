@@ -9,7 +9,8 @@ import {
 } from '../lib/calculations';
 import { formatDkk, formatHours, formatNumber } from '../lib/format';
 import { loadSpotPrices } from '../lib/spotPrices';
-import type { UserProfile } from '../types';
+import type { SpotPriceResult } from '../lib/spotPrices';
+import type { PriceArea, UserProfile } from '../types';
 import { ComparePanel } from './ComparePanel';
 import { ScoreRadar, TcoChart } from './Charts';
 import { PrintReport } from './PrintReport';
@@ -41,6 +42,14 @@ function FeatureLabels({ dynamic, solar, remote }: { dynamic: boolean; solar: bo
   );
 }
 
+function fallbackPriceResult(area: PriceArea): SpotPriceResult {
+  return { prices: getSpotPrices(area), isFallback: true, source: 'mock', isForecast: false };
+}
+
+function fallbackPriceResults(): Record<PriceArea, SpotPriceResult> {
+  return { DK1: fallbackPriceResult('DK1'), DK2: fallbackPriceResult('DK2') };
+}
+
 export function Results({
   profile,
   profiles,
@@ -52,20 +61,23 @@ export function Results({
   onSelectProfile,
   onShare,
 }: ResultsProps) {
-  const [prices, setPrices] = useState(() => getSpotPrices(profile.priceArea));
-  const [usingFallback, setUsingFallback] = useState(true);
+  const [priceResults, setPriceResults] = useState<Record<PriceArea, SpotPriceResult>>(fallbackPriceResults);
+  const priceResult = priceResults[profile.priceArea];
+  const prices = priceResult.prices;
+  const pricesByArea: Record<PriceArea, number[]> = { DK1: priceResults.DK1.prices, DK2: priceResults.DK2.prices };
+  const usingFallback = priceResult.isFallback;
 
   useEffect(() => {
     let cancelled = false;
-    setUsingFallback(true);
-    void loadSpotPrices(profile.priceArea).then((result) => {
-      if (!cancelled) {
-        setPrices(result.prices);
-        setUsingFallback(result.isFallback);
-      }
+    setPriceResults(fallbackPriceResults());
+    const areas = Array.from(new Set(profiles.map((item) => item.priceArea)));
+    void Promise.all(areas.map(async (area) => [area, await loadSpotPrices(area)] as const)).then((entries) => {
+      if (cancelled) return;
+      const loaded = Object.fromEntries(entries) as Record<PriceArea, SpotPriceResult>;
+      setPriceResults((current) => ({ ...current, ...loaded }));
     });
     return () => { cancelled = true; };
-  }, [profile.priceArea]);
+  }, [profiles]);
 
   const recommendation = useMemo(() => calculateRecommendation(profile, mockChargers, prices), [profile, prices]);
   const best = recommendation.best;
@@ -74,6 +86,11 @@ export function Results({
   const cheapHours = getCheapestHours(prices, 4);
   const basicBeatsSmart = recommendation.cheapestBasic.tcoDkk < recommendation.bestSmart.tcoDkk;
   const publicPrice = best.publicChargingCostDkk / Math.max(best.annualGridKwh, 1);
+  const priceSourceLabel = usingFallback
+    ? 'Simulerede spotpriser · fallback'
+    : priceResult.source === 'elpriser'
+      ? `${priceResult.isForecast ? 'Prognose' : 'Live'} · elpriser.org · inkl_alt`
+      : 'Hentede priser via proxy';
 
   return (
     <main className="results page-width">
@@ -165,13 +182,13 @@ export function Results({
       </section>
 
       <section className="panel calendar-panel">
-        <div className="section-heading"><div><span className="eyebrow">Lade kalender</span><h2>Billigste timer i {profile.priceArea}</h2><p>De grønne timer er de billigste til din lade strategi.</p></div><span className={`source-badge ${usingFallback ? 'source-fallback' : ''}`}>{usingFallback ? 'Simulerede spotpriser · fallback' : 'Hentede spotpriser'}</span></div>
+        <div className="section-heading"><div><span className="eyebrow">Lade kalender</span><h2>Billigste timer i {profile.priceArea}</h2><p>De grønne timer er de billigste til din lade strategi.</p></div><span className={`source-badge ${usingFallback ? 'source-fallback' : ''}`}>{priceSourceLabel}</span></div>
         <div className="calendar-legend"><span><i className="legend-dot legend-cheap" />Billigste timer</span><span><i className="legend-dot legend-selected" />Dine lade timer</span><span>Pris i kr./kWh</span></div>
         <div className="calendar-grid">
           {prices.map((price, hour) => {
             const isCheap = cheapHours.includes(hour);
             const isSelected = selectedHours.includes(hour);
-            return <div key={hour} className={`${isCheap ? 'calendar-cheap' : ''} ${isSelected ? 'calendar-selected' : ''}`}><span>{hour.toString().padStart(2, '0')}:00</span><strong>{formatNumber(price, 1)}</strong><small>kr./kWh</small></div>;
+            return <div key={hour} className={`${isCheap ? 'calendar-cheap' : ''} ${isSelected ? 'calendar-selected' : ''}`}><span>{hour.toString().padStart(2, '0')}:00</span><strong>{formatNumber(price, 2)}</strong><small>kr./kWh</small></div>;
           })}
         </div>
         <p className="calendar-note">Billigste timer: <strong>{cheapHours.map((hour) => `${hour.toString().padStart(2, '0')}:00`).join(', ')}</strong>. Ved dynamisk tariff prioriterer smarte ladere disse timer; grundladere bruger din valgte ladeperiode.</p>
@@ -192,7 +209,7 @@ export function Results({
         <p className="disclaimer">{pricingDisclaimer} Laderdata ligger i én let-udskiftelig JSON-fil.</p>
       </section>
 
-      <ComparePanel profiles={profiles} selectedIds={compareProfileIds} activeProfileId={profile.id} onChange={onCompareChange} onOpenProfile={onSelectProfile} />
+      <ComparePanel profiles={profiles} selectedIds={compareProfileIds} activeProfileId={profile.id} pricesByArea={pricesByArea} onChange={onCompareChange} onOpenProfile={onSelectProfile} />
 
       <section className="panel assumptions-panel">
         <div className="section-heading"><div><span className="eyebrow">Gennemsigtighed</span><h2>Sådan er beregningen lavet</h2></div></div>
