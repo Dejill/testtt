@@ -64,4 +64,4 @@ export const defaultProfile: UserProfile = {
 };
 
 export const pricingDisclaimer =
-  'Alle priser og besparelser er orienterende beregninger med fiktive testdata. Kontrollér aktuelle priser, tariffer og installationsforhold, før du træffer en beslutning.';
+  'Laderpriser og beregninger er orienterende. Elpriser hentes fra elpriser.org, når API’et er tilgængeligt; ellers bruges fiktive testdata. Kontrollér aktuelle tariffer og installationsforhold, før du træffer en beslutning.';

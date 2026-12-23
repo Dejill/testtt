@@ -1,6 +1,6 @@
 # LadeSpar
 
-LadeSpar er en mobil-først dansk PWA, der hjælper elbilejere i Danmark med at finde den bedste og billigste løsning til at lade derhjemme. Appen er bygget med React, Vite og TypeScript og bruger fiktive, realistiske testdata, indtil rigtige pris-API'er kobles på.
+LadeSpar er en mobil-først dansk PWA, der hjælper elbilejere i Danmark med at finde den bedste og billigste løsning til at lade derhjemme. Appen er bygget med React, Vite og TypeScript. Den henter live elpriser fra elpriser.org og bruger fiktive, realistiske testdata til ladere og som fallback ved API-fejl.
 
 ## Kom i gang
 
@@ -26,7 +26,7 @@ npm run preview
 - Sammenligning af otte wallboxe med pris, effekt, installation og smarte funktioner.
 - Beregning af ladetid, eltab, solandel, offentlig benchmark, femårig TCO og vægtet score.
 - TCO-søjlediagram, radar-chart og kalender med billigste timer.
-- Dynamisk spotpris-strategi med simuleret DK1/DK2-fallback.
+- Live DK1/DK2-elpriser fra elpriser.org med simuleret fallback og prognose-markering.
 - Delbar URL, localStorage, mørkt/lyst tema og printervenlig PDF-rapport til elektriker.
 - PWA-manifest og service worker til installation og offline app-shell.
 
@@ -57,19 +57,23 @@ Sikringschecket estimerer værste fase ud fra boligtype, varmepumpe, elkedel, ko
 
 ## Spotpriser og fallback
 
-Som standard bruger appen de simulerede priser i `mockData.ts`, og brugerfladen markerer tydeligt, at det er fallback-data. Hvis en proxy er tilgængelig, kan endpointet konfigureres med en environment variable:
+Som standard henter appen timepriser direkte fra [elpriser.orgs API](https://elpriser.org/api/forecast?area=DK1&mode=inkl_alt). API’et kræver hverken nøgle eller konto og tillader browser-kald med CORS. LadeSpar bruger `mode=inkl_alt`, så priserne er i DKK/kWh med de afgifter og tariffer, som API’et angiver. Den første gyldige dag med 24 timer bruges til kalenderen, og brugerfladen skelner mellem live- og prognose-data.
+
+Ved netværksfejl, timeout eller ugyldigt svar falder appen automatisk tilbage til de simulerede priser i `mockData.ts` og markerer det tydeligt. Service workeren cacher ikke API-svar, så priserne ikke bliver forældede i offline-cachen.
+
+Vil du bruge din egen proxy i stedet, kan endpointet konfigureres med en environment variable:
 
 ```bash
 VITE_SPOT_PRICE_API_URL=https://din-proxy.example/spotpriser npm run build
 ```
 
-Proxyen skal acceptere `?area=DK1` eller `?area=DK2` og returnere:
+Proxyen skal acceptere `?area=DK1` eller `?area=DK2` og returnere enten elpriser.orgs `days[].prices`-format eller:
 
 ```json
 { "prices": [1.4, 1.2, 1.1, 1.0, 1.1, 1.4, 2.0, 2.8, 3.2, 3.0, 2.7, 2.4, 2.2, 2.1, 2.3, 2.6, 3.1, 3.8, 4.2, 3.9, 3.1, 2.4, 1.9, 1.6] }
 ```
 
-Der skal være præcis 24 numeriske timepriser. Ved netværksfejl, manglende konfiguration eller ugyldigt svar falder appen automatisk tilbage til mockdata. En Nord Pool-proxy kan tilpasses samme kontrakt uden ændringer i beregningerne.
+Der skal være præcis 24 gyldige numeriske timepriser. En Nord Pool- eller elpriser.org-proxy kan tilpasses samme kontrakt uden ændringer i beregningerne.
 
 ## Beregninger og scoring
 
