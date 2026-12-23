@@ -18,6 +18,10 @@ npm run build
 npm run preview
 ```
 
+## GitHub Pages
+
+Production build er konfigureret med Vite `base: '/testtt/'`, så assets indlæses korrekt under repository-understien. Manifest og service worker bruger relative stier, og `index.html` peger på PWA-filer under `/testtt/`. Hvis appen hostes et andet sted, skal base-stien og disse filstier tilpasses.
+
 ## Funktioner
 
 - Femtrins-wizard til bil, kørsel, bolig, sikring og el-tarif.
