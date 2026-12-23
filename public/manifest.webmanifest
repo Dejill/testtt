@@ -1,0 +1,18 @@
+{
+  "name": "LadeSpar – lad smartere derhjemme",
+  "short_name": "LadeSpar",
+  "description": "Find den billigste og bedste løsning til hjemmeladning af elbil i Danmark.",
+  "lang": "da",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07150f",
+  "theme_color": "#07150f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
