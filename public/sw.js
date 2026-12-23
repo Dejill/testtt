@@ -1,5 +1,8 @@
-const CACHE_NAME = 'ladespar-v3';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+const CACHE_NAME = 'ladespar-v4';
+const scopeUrl = new URL('./', self.registration.scope);
+const appShellUrl = (path) => new URL(path, scopeUrl).toString();
+const indexUrl = appShellUrl('index.html');
+const APP_SHELL = ['', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].map(appShellUrl);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -16,7 +19,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  const isApiRequest = url.origin !== self.location.origin || url.pathname.startsWith('/api/');
+  const isApiRequest = url.origin !== self.location.origin || url.pathname.startsWith(`${scopeUrl.pathname}api/`);
   if (isApiRequest) {
     event.respondWith(fetch(event.request));
     return;
@@ -30,6 +33,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/index.html'))),
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match(indexUrl))),
   );
 });
