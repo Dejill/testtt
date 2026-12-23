@@ -51,21 +51,22 @@ export function getCheapestHours(prices: number[], count: number, allowedHours: 
 
 export function getExistingLoadPerPhase(profile: UserProfile): number {
   const baseLoad = profile.homeType === 'villa' ? 6 : profile.homeType === 'rækkehus' ? 5 : 4;
-  const heatPumpLoad = profile.heatPump ? 5 : 0;
-  const cookingWithDiversity = 3;
-  const otherAppliances = 2;
-  return baseLoad + heatPumpLoad + cookingWithDiversity + otherAppliances;
+  const heatPumpLoad = profile.heatPump ? calculationAssumptions.heatPumpLoadA : 0;
+  const electricKettleLoad = profile.electricKettle ? calculationAssumptions.electricKettleLoadA : 0;
+  const stoveLoad = profile.stove ? calculationAssumptions.stoveLoadA : 0;
+  const otherAppliances = calculationAssumptions.otherAppliancesLoadA;
+  return baseLoad + heatPumpLoad + electricKettleLoad + stoveLoad + otherAppliances;
 }
 
 export function checkFuseCapacity(profile: UserProfile, charger: Charger, supply: SupplyOption): FuseCheck {
   const existingLoadPerPhase = getExistingLoadPerPhase(profile);
-  const requestedCurrent = Math.min(charger.maxCurrentA, supply.maxCurrentA);
+  const requestedCurrent = Math.min(profile.chargingCurrentA, charger.maxCurrentA, supply.maxCurrentA);
   const availableCurrent = Math.max(0, supply.fuseAmps - existingLoadPerPhase);
   const loadManagementRequired = requestedCurrent > availableCurrent + 0.01;
   const loadManagementCostDkk = loadManagementRequired ? calculationAssumptions.loadManagementCostDkk : 0;
   const message = loadManagementRequired
-    ? `Den valgte lader kan trække ${requestedCurrent} A, men der er kun ${availableCurrent.toFixed(1)} A ledigt på værste fase efter eksisterende belastning. Belastningsstyring er derfor nødvendig for at undgå at sikringen springer.`
-    : `Der er ${availableCurrent.toFixed(1)} A ledigt på værste fase, og laderen kan holde sig inden for sikringens kapacitet.`;
+    ? `Den valgte ladestrøm er ${requestedCurrent} A, men der er kun ${availableCurrent.toFixed(1)} A ledigt på værste fase efter eksisterende belastning. Belastningsstyring er derfor nødvendig for at undgå at sikringen springer.`
+    : `Der er ${availableCurrent.toFixed(1)} A ledigt på værste fase, og den valgte ladestrøm kan holdes inden for sikringens kapacitet.`;
 
   return {
     existingLoadPerPhase,

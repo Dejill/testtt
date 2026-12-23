@@ -23,6 +23,9 @@ export interface UserProfile {
   solar: boolean;
   solarKwp: number;
   heatPump: boolean;
+  electricKettle: boolean;
+  stove: boolean;
+  chargingCurrentA: number;
 }
 
 export interface AppData {

@@ -118,7 +118,7 @@ export function Results({
           <span className="eyebrow">Kritisk sikringscheck</span>
           <h2>{best.fuseCheck.loadManagementRequired ? 'Belastningsstyring skal med i budgettet' : 'Din sikring har kapacitet til ladningen'}</h2>
           <p>{best.fuseCheck.message}</p>
-          <div className="alert-facts"><span>Eksisterende: <strong>{formatNumber(best.fuseCheck.existingLoadPerPhase, 1)} A/fase</strong></span><span>Ledigt: <strong>{formatNumber(best.fuseCheck.availableCurrent, 1)} A</strong></span><span>Lader: <strong>{formatNumber(best.fuseCheck.requestedCurrent)} A</strong></span></div>
+          <div className="alert-facts"><span>Eksisterende: <strong>{formatNumber(best.fuseCheck.existingLoadPerPhase, 1)} A/fase</strong></span><span>Ledigt: <strong>{formatNumber(best.fuseCheck.availableCurrent, 1)} A</strong></span><span>Valgt ladestrøm: <strong>{formatNumber(best.fuseCheck.requestedCurrent)} A</strong></span></div>
           {best.fuseCheck.loadManagementRequired && <p className="alert-cost">Ekstraomkostning medregnet i TCO: <strong>{formatDkk(best.fuseCheck.loadManagementCostDkk)}</strong> <small>(typisk {formatDkk(calculationAssumptions.loadManagementCostMinDkk)}–{formatDkk(calculationAssumptions.loadManagementCostMaxDkk)})</small></p>}
         </div>
       </section>

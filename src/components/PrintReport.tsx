@@ -18,7 +18,7 @@ export function PrintReport({ profile, recommendation }: PrintReportProps) {
       <p>Udarbejdet ud fra brugerens oplysninger. Alle beløb er orienterende.</p>
       <div className="print-grid">
         <div><h2>Elbil og kørsel</h2><p>Model: {model}<br />Batteri: {formatNumber(profile.batteryKwh)} kWh<br />Kørsel: {formatNumber(profile.kmPerWeek)} km/uge<br />Forbrug: {formatNumber(profile.consumptionKwhPer100Km, 1)} kWh/100 km<br />Årligt energibehov: {formatNumber(best.annualBatteryKwh)} kWh</p></div>
-        <div><h2>Elinstallation</h2><p>Bolig: {profile.homeType}<br />Sikring: {best.supply.label}<br />Afstand til eltavle: {formatNumber(profile.distanceToPanelM)} m<br />Eksisterende belastning: {formatNumber(best.fuseCheck.existingLoadPerPhase, 1)} A/fase<br />Ledigt: {formatNumber(best.fuseCheck.availableCurrent, 1)} A/fase</p></div>
+        <div><h2>Elinstallation</h2><p>Bolig: {profile.homeType}<br />Sikring: {best.supply.label}<br />Afstand til eltavle: {formatNumber(profile.distanceToPanelM)} m<br />Valgt ladestrøm: {formatNumber(profile.chargingCurrentA)} A/fase<br />Eksisterende belastning: {formatNumber(best.fuseCheck.existingLoadPerPhase, 1)} A/fase<br />Ledigt: {formatNumber(best.fuseCheck.availableCurrent, 1)} A/fase</p></div>
       </div>
       <h2>Anbefalet løsning</h2>
       <p><strong>{best.charger.name}</strong> · {best.charger.tagline}<br />Ladeeffekt: {formatNumber(best.actualPowerKw, 1)} kW<br />Ladetid pr. nat: {formatHours(best.nightlyChargeHours)}<br />Installation: {formatDkk(best.installationCostDkk)}<br />Belastningsstyring: {best.fuseCheck.loadManagementRequired ? `Kræves, medregnet ${formatDkk(best.fuseCheck.loadManagementCostDkk)}` : 'Ikke nødvendig'}<br />Femårig TCO: {formatDkk(best.tcoDkk)}</p>

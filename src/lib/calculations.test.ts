@@ -24,11 +24,19 @@ describe('LadeSpar beregninger', () => {
     expect(check.loadManagementCostDkk).toBe(3500);
   });
 
-  it('kan vise at en mindre lader kan køre uden belastningsstyring på 3x32', () => {
+  it('kan vise at lavere ladestrøm kan køre uden belastningsstyring på 3x32', () => {
     const charger = mockChargers.find((item) => item.id === 'easee-home')!;
-    const check = checkFuseCapacity(profile, charger, getSupplyOption('3x32'));
+    const check = checkFuseCapacity({ ...profile, chargingCurrentA: 12 }, charger, getSupplyOption('3x32'));
+    expect(check.requestedCurrent).toBe(12);
     expect(check.loadManagementRequired).toBe(false);
     expect(check.loadManagementCostDkk).toBe(0);
+  });
+
+  it('medregner elkedel og komfur i den eksisterende belastning', () => {
+    const charger = mockChargers.find((item) => item.id === 'easee-home')!;
+    const withoutAppliances = checkFuseCapacity({ ...profile, electricKettle: false, stove: false }, charger, getSupplyOption('3x32'));
+    const withAppliances = checkFuseCapacity({ ...profile, electricKettle: true, stove: true }, charger, getSupplyOption('3x32'));
+    expect(withAppliances.existingLoadPerPhase).toBeGreaterThan(withoutAppliances.existingLoadPerPhase);
   });
 
   it('viser en positiv besparelse ved hjemmeladning mod offentlig benchmark', () => {
